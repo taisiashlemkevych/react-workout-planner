@@ -41,6 +41,9 @@ export const usePlanStore = create<PlanState>()(
 
           return {
             workouts: [...state.workouts, workout],
+            completedWorkoutIds: state.completedWorkoutIds.filter(
+              (id) => id !== workout.id,
+            ),
           };
         }),
 
@@ -49,12 +52,19 @@ export const usePlanStore = create<PlanState>()(
           workouts: state.workouts.filter(
             (workout) => workout.id !== workoutId,
           ),
+          completedWorkoutIds: state.completedWorkoutIds.filter(
+            (id) => id !== workoutId,
+          ),
         })),
 
       isWorkoutInPlan: (workoutId) =>
         get().workouts.some((workout) => workout.id === workoutId),
 
-      clearPlan: () => set({ workouts: [] }),
+      clearPlan: () =>
+        set({
+          workouts: [],
+          completedWorkoutIds: [],
+        }),
 
       savePlan: (plan) => set({ planDetails: plan }),
 
@@ -62,6 +72,7 @@ export const usePlanStore = create<PlanState>()(
         set({
           planDetails: null,
           workouts: [],
+          completedWorkoutIds: [],
         }),
 
       completeWorkout: (workoutId) =>
