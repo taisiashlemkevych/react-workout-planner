@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,11 +14,18 @@ import { WorkoutCompletionForm } from '../../../features/complete-workout/ui/Wor
 import type { CompletionFormValues } from '../../../features/complete-workout/model/completionSchema';
 import { FormField } from '../../../shared/ui/form/FormField';
 import { FormActions } from '../../../shared/ui/form/FormActions';
+import { Toast } from '../../../shared/ui/toast/Toast';
 
 import './MyPlanPage.scss';
 
 const FALLBACK_WORKOUT_IMAGE =
   'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80';
+
+type Confirmation =
+  | { type: 'workout'; workoutId: number; workoutName: string }
+  | { type: 'clear' }
+  | { type: 'plan' }
+  | null;
 
 function MyPlanPage() {
   const workouts = usePlanStore((state) => state.workouts);
@@ -37,11 +44,10 @@ function MyPlanPage() {
   );
 
   const [activeWorkoutId, setActiveWorkoutId] = useState<number | null>(null);
+  const [confirmation, setConfirmation] = useState<Confirmation>(null);
+  const [toastMessage, setToastMessage] = useState('');
 
   const [isEditing, setIsEditing] = useState(!planDetails);
-  const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
-    useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
 
   const {
     register,
@@ -57,6 +63,16 @@ function MyPlanPage() {
     },
   });
 
+  useEffect(() => {
+    if (!toastMessage) return;
+
+    const timeoutId = window.setTimeout(() => {
+      setToastMessage('');
+    }, 3000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [toastMessage]);
+
   const onSubmit = (data: PlanFormValues) => {
     const plan: WorkoutPlan = {
       name: data.name.trim(),
@@ -66,7 +82,7 @@ function MyPlanPage() {
 
     savePlan(plan);
     setIsEditing(false);
-    setSuccessMessage('Your workout plan has been saved successfully.');
+    setToastMessage('Your workout plan has been saved successfully.');
   };
 
   const handleEdit = () => {
@@ -76,7 +92,6 @@ function MyPlanPage() {
       daysPerWeek: planDetails?.daysPerWeek ?? 3,
     });
 
-    setSuccessMessage('');
     setIsEditing(true);
   };
 
@@ -88,20 +103,36 @@ function MyPlanPage() {
     });
 
     setIsEditing(false);
-    setSuccessMessage('');
   };
 
-  const handleDeletePlan = () => {
-    deletePlan();
-    reset({
-      name: '',
-      goal: '',
-      daysPerWeek: 3,
-    });
+  const handleConfirmDelete = () => {
+    if (!confirmation) return;
 
-    setIsEditing(true);
-    setIsDeleteConfirmationOpen(false);
-    setSuccessMessage('Your workout plan has been deleted.');
+    if (confirmation.type === 'workout') {
+      removeWorkout(confirmation.workoutId);
+      setToastMessage('Exercise has been removed from your plan.');
+    }
+
+    if (confirmation.type === 'clear') {
+      clearPlan();
+      setToastMessage('All exercises have been removed from your plan.');
+    }
+
+    if (confirmation.type === 'plan') {
+      deletePlan();
+
+      reset({
+        name: '',
+        goal: '',
+        daysPerWeek: 3,
+      });
+
+      setIsEditing(true);
+      setToastMessage('Your workout plan has been deleted.');
+    }
+
+    setActiveWorkoutId(null);
+    setConfirmation(null);
   };
 
   const handleWorkoutComplete = (
@@ -109,16 +140,89 @@ function MyPlanPage() {
     data: CompletionFormValues,
   ) => {
     completeWorkout(workoutId);
-
     setActiveWorkoutId(null);
 
-    setSuccessMessage(
+    setToastMessage(
       `Workout completed! Recorded ${data.durationMinutes} minutes, ${data.sets} sets and ${data.reps} repetitions.`,
     );
   };
 
+  const confirmationTitle =
+    confirmation?.type === 'plan'
+      ? 'Delete workout plan?'
+      : confirmation?.type === 'clear'
+        ? 'Clear exercise list?'
+        : 'Remove exercise?';
+
+  const confirmationMessage =
+    confirmation?.type === 'plan'
+      ? 'Are you sure you want to delete this plan and all its exercises? This action cannot be undone.'
+      : confirmation?.type === 'clear'
+        ? 'Are you sure you want to remove all exercises from your plan?'
+        : confirmation?.type === 'workout'
+          ? `Are you sure you want to remove "${confirmation.workoutName}" from your plan?`
+          : '';
+
   return (
     <section className="my-plan">
+      {toastMessage && (
+        <Toast
+          message={toastMessage}
+          onClose={() => setToastMessage('')}
+        />
+      )}
+
+      {confirmation && (
+        <div
+          className="my-plan__modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setConfirmation(null);
+            }
+          }}
+        >
+          <div
+            className="my-plan__modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="my-plan-confirmation-title"
+            aria-describedby="my-plan-confirmation-description"
+          >
+            <h2
+              className="my-plan__modal-title"
+              id="my-plan-confirmation-title"
+            >
+              {confirmationTitle}
+            </h2>
+
+            <p
+              className="my-plan__modal-message"
+              id="my-plan-confirmation-description"
+            >
+              {confirmationMessage}
+            </p>
+
+            <div className="my-plan__modal-actions">
+              <button
+                className="my-plan__cancel-button"
+                type="button"
+                onClick={() => setConfirmation(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                className="my-plan__delete-button"
+                type="button"
+                onClick={handleConfirmDelete}
+              >
+                Yes, delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="my-plan__header">
         <div>
           <h1 className="my-plan__title">My Workout Plan</h1>
@@ -131,7 +235,7 @@ function MyPlanPage() {
           <button
             className="my-plan__clear-button"
             type="button"
-            onClick={clearPlan}
+            onClick={() => setConfirmation({ type: 'clear' })}
           >
             Clear exercises
           </button>
@@ -245,46 +349,13 @@ function MyPlanPage() {
               <button
                 className="my-plan__delete-button"
                 type="button"
-                onClick={() => setIsDeleteConfirmationOpen(true)}
+                onClick={() => setConfirmation({ type: 'plan' })}
               >
                 Delete plan
               </button>
             </div>
           </div>
         )
-      )}
-
-      {isDeleteConfirmationOpen && (
-        <div className="my-plan__confirmation" role="alert">
-          <p>
-            Are you sure you want to delete this plan and all its exercises?
-            This action cannot be undone.
-          </p>
-
-          <div className="my-plan__confirmation-actions">
-            <button
-              className="my-plan__delete-button"
-              type="button"
-              onClick={handleDeletePlan}
-            >
-              Yes, delete plan
-            </button>
-
-            <button
-              className="my-plan__cancel-button"
-              type="button"
-              onClick={() => setIsDeleteConfirmationOpen(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
-      {successMessage && (
-        <p className="my-plan__success" role="status">
-          {successMessage}
-        </p>
       )}
 
       {workouts.length === 0 ? (
@@ -355,13 +426,9 @@ function MyPlanPage() {
                       <button
                         className="my-plan__complete-button"
                         type="button"
-                        onClick={() => {
-                          setActiveWorkoutId(
-                            activeWorkoutId === workout.id
-                              ? null
-                              : workout.id,
-                          );
-                        }}
+                        onClick={() => setActiveWorkoutId(
+                          activeWorkoutId === workout.id ? null : workout.id,
+                        )}
                       >
                         Complete workout
                       </button>
@@ -370,7 +437,14 @@ function MyPlanPage() {
                     <button
                       className="my-plan__remove-button"
                       type="button"
-                      onClick={() => removeWorkout(workout.id)}
+                      onClick={() =>
+                        setConfirmation({
+                          type: 'workout',
+                          workoutId: workout.id,
+                          workoutName:
+                            translation?.name || `Exercise #${workout.id}`,
+                        })
+                      }
                       aria-label={`Remove ${translation?.name || 'exercise'} from plan`}
                     >
                       Remove
