@@ -57,3 +57,24 @@
     padding: 20px;
   }
 }
+
+.workout-details__plan-button {
+  margin: 16px 0;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #292936;
+  color: #fff;
+  font-weight: 600;
+  transition: background 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: #454554;
+  }
+
+  &:disabled {
+    cursor: default;
+    background: #d9d9e0;
+    color: #666;
+  }
+}
