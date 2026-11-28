@@ -1,5 +1,15 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { usePlanStore } from '../../../entities/plan/model/planStore';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  usePlanStore,
+  type WorkoutPlan,
+} from '../../../entities/plan/model/planStore';
+import {
+  planSchema,
+  type PlanFormValues,
+} from '../../../entities/plan/model/planSchema';
 import './MyPlanPage.scss';
 
 const FALLBACK_WORKOUT_IMAGE =
@@ -7,8 +17,61 @@ const FALLBACK_WORKOUT_IMAGE =
 
 function MyPlanPage() {
   const workouts = usePlanStore((state) => state.workouts);
+  const planDetails = usePlanStore((state) => state.planDetails);
   const removeWorkout = usePlanStore((state) => state.removeWorkout);
   const clearPlan = usePlanStore((state) => state.clearPlan);
+  const savePlan = usePlanStore((state) => state.savePlan);
+
+  const [isEditing, setIsEditing] = useState(!planDetails);
+  const [successMessage, setSuccessMessage] = useState('');
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<PlanFormValues>({
+    resolver: zodResolver(planSchema),
+    defaultValues: {
+      name: planDetails?.name ?? '',
+      goal: planDetails?.goal ?? '',
+      daysPerWeek: planDetails?.daysPerWeek ?? 3,
+    },
+  });
+
+  const onSubmit = (data: PlanFormValues) => {
+    const plan: WorkoutPlan = {
+      name: data.name.trim(),
+      goal: data.goal.trim(),
+      daysPerWeek: data.daysPerWeek,
+    };
+
+    savePlan(plan);
+    setIsEditing(false);
+    setSuccessMessage('Your workout plan has been saved successfully.');
+  };
+
+  const handleEdit = () => {
+    reset({
+      name: planDetails?.name ?? '',
+      goal: planDetails?.goal ?? '',
+      daysPerWeek: planDetails?.daysPerWeek ?? 3,
+    });
+
+    setSuccessMessage('');
+    setIsEditing(true);
+  };
+
+  const handleCancel = () => {
+    reset({
+      name: planDetails?.name ?? '',
+      goal: planDetails?.goal ?? '',
+      daysPerWeek: planDetails?.daysPerWeek ?? 3,
+    });
+
+    setIsEditing(false);
+    setSuccessMessage('');
+  };
 
   return (
     <section className="my-plan">
@@ -16,7 +79,7 @@ function MyPlanPage() {
         <div>
           <h1 className="my-plan__title">My Workout Plan</h1>
           <p className="my-plan__subtitle">
-            Manage the exercises you want to include in your training.
+            Manage your personal training plan and selected exercises.
           </p>
         </div>
 
@@ -26,11 +89,119 @@ function MyPlanPage() {
             type="button"
             onClick={clearPlan}
           >
-            Clear plan
+            Clear exercises
           </button>
         )}
       </div>
 
+      {}
+      {isEditing ? (
+        <form
+          className="my-plan__form"
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+        >
+          <h2 className="my-plan__form-title">
+            {planDetails ? 'Edit your plan' : 'Create your workout plan'}
+          </h2>
+
+          <div className="my-plan__form-field">
+            <label htmlFor="plan-name">Plan name</label>
+            <input
+              id="plan-name"
+              type="text"
+              placeholder="e.g. My Fitness Journey"
+              {...register('name')}
+            />
+            {errors.name && (
+              <p className="my-plan__error">{errors.name.message}</p>
+            )}
+          </div>
+
+          <div className="my-plan__form-field">
+            <label htmlFor="plan-goal">Training goal</label>
+            <textarea
+              id="plan-goal"
+              rows={3}
+              placeholder="Describe what you want to achieve..."
+              {...register('goal')}
+            />
+            {errors.goal && (
+              <p className="my-plan__error">{errors.goal.message}</p>
+            )}
+          </div>
+
+          <div className="my-plan__form-field">
+            <label htmlFor="plan-days">Training days per week</label>
+            <select
+              id="plan-days"
+              {...register('daysPerWeek', { valueAsNumber: true })}
+            >
+              {[1, 2, 3, 4, 5, 6, 7].map((days) => (
+                <option key={days} value={days}>
+                  {days} {days === 1 ? 'day' : 'days'}
+                </option>
+              ))}
+            </select>
+            {errors.daysPerWeek && (
+              <p className="my-plan__error">
+                {errors.daysPerWeek.message}
+              </p>
+            )}
+          </div>
+
+          <div className="my-plan__form-actions">
+            <button
+              className="my-plan__save-button"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Saving...' : 'Save plan'}
+            </button>
+
+            {planDetails && (
+              <button
+                className="my-plan__cancel-button"
+                type="button"
+                onClick={handleCancel}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+      ) : (
+        planDetails && (
+          <div className="my-plan__details">
+            <div>
+              <p className="my-plan__details-label">Your training plan</p>
+              <h2>{planDetails.name}</h2>
+              <p className="my-plan__goal">{planDetails.goal}</p>
+              <p className="my-plan__schedule">
+                {planDetails.daysPerWeek}{' '}
+                {planDetails.daysPerWeek === 1 ? 'training day' : 'training days'}{' '}
+                per week
+              </p>
+            </div>
+
+            <button
+              className="my-plan__edit-button"
+              type="button"
+              onClick={handleEdit}
+            >
+              Edit plan
+            </button>
+          </div>
+        )
+      )}
+
+      {successMessage && (
+        <p className="my-plan__success" role="status">
+          {successMessage}
+        </p>
+      )}
+
+      {}
       {workouts.length === 0 ? (
         <div className="my-plan__empty">
           <h2>Your plan is empty</h2>

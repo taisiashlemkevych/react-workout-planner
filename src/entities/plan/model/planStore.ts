@@ -2,18 +2,30 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Exercise } from '../../workout/model/types';
 
+export interface WorkoutPlan {
+  name: string;
+  goal: string;
+  daysPerWeek: number;
+}
+
 interface PlanState {
   workouts: Exercise[];
+
+  planDetails: WorkoutPlan | null;
+
   addWorkout: (workout: Exercise) => void;
   removeWorkout: (workoutId: number) => void;
   isWorkoutInPlan: (workoutId: number) => boolean;
   clearPlan: () => void;
+
+  savePlan: (plan: WorkoutPlan) => void;
 }
 
 export const usePlanStore = create<PlanState>()(
   persist(
     (set, get) => ({
       workouts: [],
+      planDetails: null,
 
       addWorkout: (workout) =>
         set((state) => {
@@ -41,6 +53,8 @@ export const usePlanStore = create<PlanState>()(
         get().workouts.some((workout) => workout.id === workoutId),
 
       clearPlan: () => set({ workouts: [] }),
+
+      savePlan: (plan) => set({ planDetails: plan }),
     }),
     {
       name: 'workout-plan-storage',
