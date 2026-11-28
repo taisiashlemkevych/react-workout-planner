@@ -11,6 +11,7 @@ export interface WorkoutPlan {
 interface PlanState {
   workouts: Exercise[];
   planDetails: WorkoutPlan | null;
+  completedWorkoutIds: number[];
 
   addWorkout: (workout: Exercise) => void;
   removeWorkout: (workoutId: number) => void;
@@ -18,6 +19,7 @@ interface PlanState {
   clearPlan: () => void;
   savePlan: (plan: WorkoutPlan) => void;
   deletePlan: () => void;
+  completeWorkout: (workoutId: number) => void;
 }
 
 export const usePlanStore = create<PlanState>()(
@@ -25,6 +27,7 @@ export const usePlanStore = create<PlanState>()(
     (set, get) => ({
       workouts: [],
       planDetails: null,
+      completedWorkoutIds: [],
 
       addWorkout: (workout) =>
         set((state) => {
@@ -60,6 +63,13 @@ export const usePlanStore = create<PlanState>()(
           planDetails: null,
           workouts: [],
         }),
+
+      completeWorkout: (workoutId) =>
+        set((state) => ({
+          completedWorkoutIds: state.completedWorkoutIds.includes(workoutId)
+            ? state.completedWorkoutIds
+            : [...state.completedWorkoutIds, workoutId],
+        })),
     }),
     {
       name: 'workout-plan-storage',

@@ -10,6 +10,8 @@ import {
   planSchema,
   type PlanFormValues,
 } from '../../../entities/plan/model/planSchema';
+import {WorkoutCompletionForm} from '../../../features/complete-workout/ui/WorkoutCompletionForm';
+import type { CompletionFormValues } from '../../../features/complete-workout/model/completionSchema';
 import './MyPlanPage.scss';
 
 const FALLBACK_WORKOUT_IMAGE =
@@ -22,6 +24,15 @@ function MyPlanPage() {
   const clearPlan = usePlanStore((state) => state.clearPlan);
   const savePlan = usePlanStore((state) => state.savePlan);
   const deletePlan = usePlanStore((state) => state.deletePlan);
+
+  const completedWorkoutIds = usePlanStore(
+    (state) => state.completedWorkoutIds,
+  );
+  const completeWorkout = usePlanStore(
+    (state) => state.completeWorkout,
+  );
+
+  const [activeWorkoutId, setActiveWorkoutId] = useState<number | null>(null);
 
   const [isEditing, setIsEditing] = useState(!planDetails);
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
@@ -87,6 +98,19 @@ function MyPlanPage() {
     setIsEditing(true);
     setIsDeleteConfirmationOpen(false);
     setSuccessMessage('Your workout plan has been deleted.');
+  };
+
+  const handleWorkoutComplete = (
+    workoutId: number,
+    data: CompletionFormValues,
+  ) => {
+    completeWorkout(workoutId);
+
+    setActiveWorkoutId(null);
+
+    setSuccessMessage(
+      `Workout completed! Recorded ${data.durationMinutes} minutes, ${data.sets} sets and ${data.reps} repetitions.`,
+    );
   };
 
   return (
@@ -222,7 +246,6 @@ function MyPlanPage() {
         )
       )}
 
-      {}
       {isDeleteConfirmationOpen && (
         <div className="my-plan__confirmation" role="alert">
           <p>
@@ -286,6 +309,8 @@ function MyPlanPage() {
                 workout.images[0]?.image ||
                 FALLBACK_WORKOUT_IMAGE;
 
+              const isCompleted = completedWorkoutIds.includes(workout.id);
+
               return (
                 <article className="my-plan__item" key={workout.id}>
                   <Link
@@ -313,14 +338,47 @@ function MyPlanPage() {
                     </div>
                   </Link>
 
-                  <button
-                    className="my-plan__remove-button"
-                    type="button"
-                    onClick={() => removeWorkout(workout.id)}
-                    aria-label={`Remove ${translation?.name || 'exercise'} from plan`}
-                  >
-                    Remove
-                  </button>
+                  <div className="my-plan__workout-actions">
+                    {isCompleted ? (
+                      <span className="my-plan__completed-label">
+                        Completed
+                      </span>
+                    ) : (
+                      <button
+                        className="my-plan__complete-button"
+                        type="button"
+                        onClick={() => {
+                          setActiveWorkoutId(
+                            activeWorkoutId === workout.id
+                              ? null
+                              : workout.id,
+                          );
+                        }}
+                      >
+                        Complete workout
+                      </button>
+                    )}
+
+                    <button
+                      className="my-plan__remove-button"
+                      type="button"
+                      onClick={() => removeWorkout(workout.id)}
+                      aria-label={`Remove ${translation?.name || 'exercise'} from plan`}
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  {activeWorkoutId === workout.id && (
+                    <div className="my-plan__completion-form">
+                      <WorkoutCompletionForm
+                        onComplete={(data) =>
+                          handleWorkoutComplete(workout.id, data)
+                        }
+                        onCancel={() => setActiveWorkoutId(null)}
+                      />
+                    </div>
+                  )}
                 </article>
               );
             })}
