@@ -1,0 +1,108 @@
+.workout-card__link {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.workout-card {
+    display: flex;
+    flex-direction: column;
+    height: 440px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e5eb;
+    border-radius: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+    }
+
+    &__image-wrapper {
+        flex: 0 0 180px;
+        height: 180px;
+        overflow: hidden;
+        background: #f0f0f2;
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__content {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        padding: 18px 22px;
+    }
+
+    &__title {
+        flex: 0 0 auto;
+        margin: 0 0 10px;
+        color: #252535;
+        font-size: 19px;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    &__description {
+        display: -webkit-box;
+        flex: 0 0 7.5em;
+        height: 7.5em;
+        overflow: hidden;
+        margin: 0 0 14px;
+        color: #777782;
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 5;
+        line-clamp: 5;
+    }
+
+    &__details {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    &__detail {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    &__label {
+        color: #252525;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    &__value {
+        display: -webkit-box;
+        overflow: hidden;
+        color: #777782;
+        font-size: 13px;
+        line-height: 1.4;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+}
+
+@media (max-width: 640px) {
+    .workout-card {
+        height: 420px;
+
+        &__content {
+            padding: 16px 18px;
+        }
+    }
+}
