@@ -1,11 +1,12 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-
 import {
   completionSchema,
   type CompletionFormValues,
 } from '../model/completionSchema';
 
+import { FormField } from '../../../shared/ui/form/FormField';
+import { FormActions } from '../../../shared/ui/form/FormActions';
 import './WorkoutCompletionForm.scss';
 
 interface WorkoutCompletionFormProps {
@@ -45,10 +46,13 @@ export function WorkoutCompletionForm({
     >
       <h3 className="completion-form__title">Complete workout</h3>
 
-      <div className="completion-form__field">
-        <label htmlFor="completion-duration">
-          Duration (minutes)
-        </label>
+      <FormField
+        id="completion-duration"
+        label="Duration (minutes)"
+        error={errors.durationMinutes?.message}
+        className="completion-form__field"
+        errorClassName="completion-form__error"
+      >
         <input
           id="completion-duration"
           type="number"
@@ -56,15 +60,15 @@ export function WorkoutCompletionForm({
           max="600"
           {...register('durationMinutes', { valueAsNumber: true })}
         />
-        {errors.durationMinutes && (
-          <p className="completion-form__error">
-            {errors.durationMinutes.message}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      <div className="completion-form__field">
-        <label htmlFor="completion-sets">Sets</label>
+      <FormField
+        id="completion-sets"
+        label="Sets"
+        error={errors.sets?.message}
+        className="completion-form__field"
+        errorClassName="completion-form__error"
+      >
         <input
           id="completion-sets"
           type="number"
@@ -72,15 +76,15 @@ export function WorkoutCompletionForm({
           max="30"
           {...register('sets', { valueAsNumber: true })}
         />
-        {errors.sets && (
-          <p className="completion-form__error">
-            {errors.sets.message}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      <div className="completion-form__field">
-        <label htmlFor="completion-reps">Repetitions</label>
+      <FormField
+        id="completion-reps"
+        label="Repetitions"
+        error={errors.reps?.message}
+        className="completion-form__field"
+        errorClassName="completion-form__error"
+      >
         <input
           id="completion-reps"
           type="number"
@@ -88,29 +92,24 @@ export function WorkoutCompletionForm({
           max="300"
           {...register('reps', { valueAsNumber: true })}
         />
-        {errors.reps && (
-          <p className="completion-form__error">
-            {errors.reps.message}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      <div className="completion-form__field">
-        <label htmlFor="completion-notes">Notes (optional)</label>
+      <FormField
+        id="completion-notes"
+        label="Notes (optional)"
+        error={errors.notes?.message}
+        className="completion-form__field"
+        errorClassName="completion-form__error"
+      >
         <textarea
           id="completion-notes"
           rows={3}
           placeholder="How did your workout go?"
           {...register('notes')}
         />
-        {errors.notes && (
-          <p className="completion-form__error">
-            {errors.notes.message}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      <div className="completion-form__actions">
+      <FormActions className="completion-form__actions">
         <button
           className="completion-form__submit"
           type="submit"
@@ -126,7 +125,7 @@ export function WorkoutCompletionForm({
         >
           Cancel
         </button>
-      </div>
+      </FormActions>
     </form>
   );
 }

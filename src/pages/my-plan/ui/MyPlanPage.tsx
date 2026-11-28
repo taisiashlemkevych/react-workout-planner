@@ -10,8 +10,11 @@ import {
   planSchema,
   type PlanFormValues,
 } from '../../../entities/plan/model/planSchema';
-import {WorkoutCompletionForm} from '../../../features/complete-workout/ui/WorkoutCompletionForm';
+import { WorkoutCompletionForm } from '../../../features/complete-workout/ui/WorkoutCompletionForm';
 import type { CompletionFormValues } from '../../../features/complete-workout/model/completionSchema';
+import { FormField } from '../../../shared/ui/form/FormField';
+import { FormActions } from '../../../shared/ui/form/FormActions';
+
 import './MyPlanPage.scss';
 
 const FALLBACK_WORKOUT_IMAGE =
@@ -28,6 +31,7 @@ function MyPlanPage() {
   const completedWorkoutIds = usePlanStore(
     (state) => state.completedWorkoutIds,
   );
+
   const completeWorkout = usePlanStore(
     (state) => state.completeWorkout,
   );
@@ -144,34 +148,43 @@ function MyPlanPage() {
             {planDetails ? 'Edit your plan' : 'Create your workout plan'}
           </h2>
 
-          <div className="my-plan__form-field">
-            <label htmlFor="plan-name">Plan name</label>
+          <FormField
+            id="plan-name"
+            label="Plan name"
+            error={errors.name?.message}
+            className="my-plan__form-field"
+            errorClassName="my-plan__error"
+          >
             <input
               id="plan-name"
               type="text"
               placeholder="e.g. My Fitness Journey"
               {...register('name')}
             />
-            {errors.name && (
-              <p className="my-plan__error">{errors.name.message}</p>
-            )}
-          </div>
+          </FormField>
 
-          <div className="my-plan__form-field">
-            <label htmlFor="plan-goal">Training goal</label>
+          <FormField
+            id="plan-goal"
+            label="Training goal"
+            error={errors.goal?.message}
+            className="my-plan__form-field"
+            errorClassName="my-plan__error"
+          >
             <textarea
               id="plan-goal"
               rows={3}
               placeholder="Describe what you want to achieve..."
               {...register('goal')}
             />
-            {errors.goal && (
-              <p className="my-plan__error">{errors.goal.message}</p>
-            )}
-          </div>
+          </FormField>
 
-          <div className="my-plan__form-field">
-            <label htmlFor="plan-days">Training days per week</label>
+          <FormField
+            id="plan-days"
+            label="Training days per week"
+            error={errors.daysPerWeek?.message}
+            className="my-plan__form-field"
+            errorClassName="my-plan__error"
+          >
             <select
               id="plan-days"
               {...register('daysPerWeek', { valueAsNumber: true })}
@@ -182,14 +195,9 @@ function MyPlanPage() {
                 </option>
               ))}
             </select>
-            {errors.daysPerWeek && (
-              <p className="my-plan__error">
-                {errors.daysPerWeek.message}
-              </p>
-            )}
-          </div>
+          </FormField>
 
-          <div className="my-plan__form-actions">
+          <FormActions className="my-plan__form-actions">
             <button
               className="my-plan__save-button"
               type="submit"
@@ -207,7 +215,7 @@ function MyPlanPage() {
                 Cancel
               </button>
             )}
-          </div>
+          </FormActions>
         </form>
       ) : (
         planDetails && (
