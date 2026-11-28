@@ -21,8 +21,11 @@ function MyPlanPage() {
   const removeWorkout = usePlanStore((state) => state.removeWorkout);
   const clearPlan = usePlanStore((state) => state.clearPlan);
   const savePlan = usePlanStore((state) => state.savePlan);
+  const deletePlan = usePlanStore((state) => state.deletePlan);
 
   const [isEditing, setIsEditing] = useState(!planDetails);
+  const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
+    useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
   const {
@@ -73,6 +76,19 @@ function MyPlanPage() {
     setSuccessMessage('');
   };
 
+  const handleDeletePlan = () => {
+    deletePlan();
+    reset({
+      name: '',
+      goal: '',
+      daysPerWeek: 3,
+    });
+
+    setIsEditing(true);
+    setIsDeleteConfirmationOpen(false);
+    setSuccessMessage('Your workout plan has been deleted.');
+  };
+
   return (
     <section className="my-plan">
       <div className="my-plan__header">
@@ -94,7 +110,6 @@ function MyPlanPage() {
         )}
       </div>
 
-      {}
       {isEditing ? (
         <form
           className="my-plan__form"
@@ -179,20 +194,60 @@ function MyPlanPage() {
               <p className="my-plan__goal">{planDetails.goal}</p>
               <p className="my-plan__schedule">
                 {planDetails.daysPerWeek}{' '}
-                {planDetails.daysPerWeek === 1 ? 'training day' : 'training days'}{' '}
+                {planDetails.daysPerWeek === 1
+                  ? 'training day'
+                  : 'training days'}{' '}
                 per week
               </p>
             </div>
 
-            <button
-              className="my-plan__edit-button"
-              type="button"
-              onClick={handleEdit}
-            >
-              Edit plan
-            </button>
+            <div className="my-plan__details-actions">
+              <button
+                className="my-plan__edit-button"
+                type="button"
+                onClick={handleEdit}
+              >
+                Edit plan
+              </button>
+
+              <button
+                className="my-plan__delete-button"
+                type="button"
+                onClick={() => setIsDeleteConfirmationOpen(true)}
+              >
+                Delete plan
+              </button>
+            </div>
           </div>
         )
+      )}
+
+      {}
+      {isDeleteConfirmationOpen && (
+        <div className="my-plan__confirmation" role="alert">
+          <p>
+            Are you sure you want to delete this plan and all its exercises?
+            This action cannot be undone.
+          </p>
+
+          <div className="my-plan__confirmation-actions">
+            <button
+              className="my-plan__delete-button"
+              type="button"
+              onClick={handleDeletePlan}
+            >
+              Yes, delete plan
+            </button>
+
+            <button
+              className="my-plan__cancel-button"
+              type="button"
+              onClick={() => setIsDeleteConfirmationOpen(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
       )}
 
       {successMessage && (
@@ -201,13 +256,12 @@ function MyPlanPage() {
         </p>
       )}
 
-      {}
       {workouts.length === 0 ? (
         <div className="my-plan__empty">
-          <h2>Your plan is empty</h2>
+          <h2>Your exercise list is empty</h2>
           <p>
-            Explore the workout catalog and add exercises to create your
-            personal plan.
+            Explore the workout catalog and add exercises to your personal
+            training plan.
           </p>
           <Link to="/workouts" className="my-plan__browse-button">
             Browse workouts
