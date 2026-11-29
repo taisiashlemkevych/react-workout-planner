@@ -1,0 +1,306 @@
+:root {
+  color-scheme: light;
+
+  --color-background: #f8f9fb;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f3f3f3;
+  --color-text: #252525;
+  --color-text-secondary: #555555;
+  --color-text-muted: #777782;
+  --color-border: #e9e9ed;
+  --color-hover: #f1f1f5;
+  --color-accent: #666b9d;
+  --color-input: #ffffff;
+  --color-danger-background: #fff5f5;
+  --color-danger-border: #e6caca;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: #17181d;
+  --color-surface: #22242b;
+  --color-surface-secondary: #2d3039;
+  --color-text: #f0f0f3;
+  --color-text-secondary: #c3c5ce;
+  --color-text-muted: #a0a3af;
+  --color-border: #393c47;
+  --color-hover: #353844;
+  --color-accent: #a5a9e0;
+  --color-input: #2b2e37;
+  --color-danger-background: #39272b;
+  --color-danger-border: #694047;
+}
+
+:root[data-theme='dark'] body,
+:root[data-theme='dark'] .app-layout {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .dashboard__title,
+:root[data-theme='dark'] .dashboard__section-title,
+:root[data-theme='dark'] .dashboard__activity-name,
+:root[data-theme='dark'] .dashboard__empty h3,
+:root[data-theme='dark'] .history__title,
+:root[data-theme='dark'] .history__list-title,
+:root[data-theme='dark'] .history__workout-name,
+:root[data-theme='dark'] .history__empty h2,
+:root[data-theme='dark'] .workouts-page__title,
+:root[data-theme='dark'] .workouts-page__results-info h2,
+:root[data-theme='dark'] .workout-details h1,
+:root[data-theme='dark'] .workout-details h2,
+:root[data-theme='dark'] .my-plan__title,
+:root[data-theme='dark'] .my-plan__form-title,
+:root[data-theme='dark'] .my-plan__details h2,
+:root[data-theme='dark'] .my-plan__item-info h2,
+:root[data-theme='dark'] .workout-card__title {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .dashboard__eyebrow,
+:root[data-theme='dark'] .dashboard__subtitle,
+:root[data-theme='dark'] .dashboard__section-description,
+:root[data-theme='dark'] .dashboard__activity-date,
+:root[data-theme='dark'] .dashboard__activity-duration,
+:root[data-theme='dark'] .history__subtitle,
+:root[data-theme='dark'] .history__stat-label,
+:root[data-theme='dark'] .history__date,
+:root[data-theme='dark'] .history__detail-label,
+:root[data-theme='dark'] .history__notes,
+:root[data-theme='dark'] .workouts-page__subtitle,
+:root[data-theme='dark'] .workouts-page__results-info span,
+:root[data-theme='dark'] .workout-details p,
+:root[data-theme='dark'] .my-plan__details-label,
+:root[data-theme='dark'] .my-plan__goal,
+:root[data-theme='dark'] .my-plan__schedule,
+:root[data-theme='dark'] .my-plan__count,
+:root[data-theme='dark'] .my-plan__item-info p,
+:root[data-theme='dark'] .workout-card__description,
+:root[data-theme='dark'] .workout-card__value {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .dashboard__stat-card,
+:root[data-theme='dark'] .dashboard__recent,
+:root[data-theme='dark'] .dashboard__quick-actions,
+:root[data-theme='dark'] .history__stat-card,
+:root[data-theme='dark'] .history__item,
+:root[data-theme='dark'] .workout-card,
+:root[data-theme='dark'] .workout-details__content,
+:root[data-theme='dark'] .my-plan__details,
+:root[data-theme='dark'] .my-plan__item,
+:root[data-theme='dark'] .my-plan__empty,
+:root[data-theme='dark'] .completion-form,
+:root[data-theme='dark'] .stat-card {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .dashboard__stat-icon,
+:root[data-theme='dark'] .dashboard__empty-icon,
+:root[data-theme='dark'] .dashboard__activity-icon,
+:root[data-theme='dark'] .stat-card__icon,
+:root[data-theme='dark'] .empty-state__icon {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+}
+
+:root[data-theme='dark'] .dashboard__activity-item,
+:root[data-theme='dark'] .dashboard__action-card,
+:root[data-theme='dark'] .my-plan__item {
+  border-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .dashboard__text-link,
+:root[data-theme='dark'] .dashboard__action-card,
+:root[data-theme='dark'] .my-plan__item-link {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .dashboard__button,
+:root[data-theme='dark'] .history__browse-button,
+:root[data-theme='dark'] .my-plan__save-button,
+:root[data-theme='dark'] .my-plan__browse-button,
+:root[data-theme='dark'] .workout-details__plan-button,
+:root[data-theme='dark'] .completion-form__submit {
+  background: #777db5;
+  border-color: #777db5;
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] textarea,
+:root[data-theme='dark'] select,
+:root[data-theme='dark'] .completion-form input,
+:root[data-theme='dark'] .completion-form textarea,
+:root[data-theme='dark'] .my-plan__form-field select,
+:root[data-theme='dark'] .my-plan__form-field textarea,
+:root[data-theme='dark'] .workouts-page__search,
+:root[data-theme='dark'] .workouts-page__filter {
+  background: var(--color-input);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] input::placeholder,
+:root[data-theme='dark'] textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .completion-form__field label,
+:root[data-theme='dark'] .my-plan__form-field label {
+  color: var(--color-text-secondary);
+}
+
+:root[data-theme='dark'] .completion-form__cancel,
+:root[data-theme='dark'] .my-plan__cancel-button {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .empty-state h2,
+:root[data-theme='dark'] .empty-state p,
+:root[data-theme='dark'] .dashboard__empty h3,
+:root[data-theme='dark'] .dashboard__empty p,
+:root[data-theme='dark'] .my-plan__empty h2,
+:root[data-theme='dark'] .my-plan__empty p {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .workout-card__image-wrapper {
+  background: var(--color-surface-secondary);
+}
+
+:root[data-theme='dark'] .workout-card__label {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .my-plan__completed-label,
+:root[data-theme='dark'] .history__completed-badge {
+  background: #263e32;
+  color: #9bd3ae;
+}
+
+:root[data-theme='dark'] .toast {
+  background: #263e32;
+  border-color: #385c46;
+}
+
+:root[data-theme='dark'] .toast__message {
+  color: #b5e2c3;
+}
+
+:root[data-theme='dark'] .toast__close {
+  color: #b5e2c3;
+}
+
+:root[data-theme='dark'] .my-plan__modal {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .my-plan__modal-title,
+:root[data-theme='dark'] .my-plan__modal-message {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .my-plan__modal-overlay {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+:root[data-theme='dark'] .my-plan__delete-button,
+:root[data-theme='dark'] .my-plan__remove-button {
+  background: var(--color-danger-background);
+  border-color: var(--color-danger-border);
+  color: #f0a0a0;
+}
+
+:root[data-theme='dark'] .my-plan__error,
+:root[data-theme='dark'] .completion-form__error {
+  color: #ff9292;
+}
+
+:root[data-theme='dark'] button:disabled {
+  opacity: 0.55;
+}
+
+:root[data-theme='dark'] .stat-card__value,
+:root[data-theme='dark'] .dashboard__stat-value,
+:root[data-theme='dark'] .history__stat-value,
+:root[data-theme='dark'] .history__detail strong {
+  color: #f0f0f3;
+}
+
+:root[data-theme='dark'] .history__stat-value span,
+:root[data-theme='dark'] .dashboard__stat-unit {
+  color: #bfc2ce;
+}
+
+:root[data-theme='dark'] .dashboard__action-card strong {
+  color: #f0f0f3;
+}
+
+:root[data-theme='dark'] .dashboard__action-card small {
+  color: #aeb1bf;
+}
+
+:root[data-theme='dark'] .dashboard__action-card:hover strong {
+  color: #a5a9e0;
+}
+
+:root[data-theme='dark'] .dashboard__action-arrow {
+  color: #aeb1bf;
+}
+
+:root[data-theme='dark'] .workouts-page__filters {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .workouts-page__search label,
+:root[data-theme='dark'] .workouts-page__filter label {
+  color: var(--color-text-secondary);
+}
+
+:root[data-theme='dark'] .workouts-page__search input,
+:root[data-theme='dark'] .workouts-page__filter select {
+  background: var(--color-input);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .workouts-page__search input::placeholder {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .workouts-page__search input:focus,
+:root[data-theme='dark'] .workouts-page__filter select:focus {
+  border-color: var(--color-accent);
+}
+
+:root[data-theme='dark'] .workouts-page__clear,
+:root[data-theme='dark'] .workouts-page__pagination button {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .workouts-page__clear:hover,
+:root[data-theme='dark'] .workouts-page__pagination button:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+:root[data-theme='dark'] .workouts-page__total {
+  background: #34364b;
+  color: #c2c5f5;
+}
+
+:root[data-theme='dark'] .workouts-page__results-info h2 {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .workouts-page__results-info span {
+  color: var(--color-text-muted);
+}
