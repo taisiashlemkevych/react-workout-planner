@@ -1,11 +1,18 @@
 import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { useWorkoutById } from '../../../entities/workout/model/queries';
 import { usePlanStore } from '../../../entities/plan/model/planStore';
+import type { Exercise } from '../../../entities/workout/model/types';
 import './WorkoutDetailsPage.scss';
 
 const FALLBACK_WORKOUT_IMAGE =
   'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80';
+
+interface AddWorkoutVariables {
+  planId: string;
+  workout: Exercise;
+}
 
 function WorkoutDetailsPage() {
   const { id } = useParams();
@@ -16,6 +23,20 @@ function WorkoutDetailsPage() {
   const addWorkout = usePlanStore((state) => state.addWorkout);
   const [selectedPlanId, setSelectedPlanId] = useState('');
   const [message, setMessage] = useState('');
+
+  const addWorkoutMutation = useMutation({
+    mutationFn: async ({ planId, workout }: AddWorkoutVariables) => {
+      addWorkout(planId, workout);
+      return planId;
+    },
+    onSuccess: (planId) => {
+      const selectedPlan = plans.find((plan) => plan.id === planId);
+      setMessage(`Added to ${selectedPlan?.name}.`);
+    },
+    onError: () => {
+      setMessage('Could not add workout. Please try again.');
+    },
+  });
 
   const {
     data: workout,
@@ -131,19 +152,40 @@ function WorkoutDetailsPage() {
                   </option>
                 ))}
               </select>
+
               <button
                 className="workout-details__plan-button"
                 type="button"
-                disabled={!selectedPlanId || alreadyAdded}
+                disabled={
+                  !selectedPlanId ||
+                  alreadyAdded ||
+                  addWorkoutMutation.isPending
+                }
                 onClick={() => {
                   if (!selectedPlanId) return;
-                  addWorkout(selectedPlanId, workout);
-                  setMessage(`Added to ${selectedPlan?.name}.`);
+
+                  setMessage('');
+                  addWorkoutMutation.mutate({
+                    planId: selectedPlanId,
+                    workout,
+                  });
                 }}
               >
-                {alreadyAdded ? 'Already in this plan' : 'Add to selected plan'}
+                {addWorkoutMutation.isPending
+                  ? 'Adding...'
+                  : alreadyAdded
+                    ? 'Already in this plan'
+                    : 'Add to selected plan'}
               </button>
-              {message && <p className="workout-details__plan-message" role="status">{message}</p>}
+
+              {message && (
+                <p
+                  className="workout-details__plan-message"
+                  role="status"
+                >
+                  {message}
+                </p>
+              )}
             </div>
           )}
 
