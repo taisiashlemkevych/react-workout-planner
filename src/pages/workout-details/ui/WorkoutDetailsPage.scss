@@ -78,3 +78,30 @@
     color: #666;
   }
 }
+
+.workout-details__plan-picker {
+  display: grid;
+  gap: 10px;
+  max-width: 360px;
+  margin: 16px 0 24px;
+
+  label {
+    color: #444450;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dedee5;
+    border-radius: 8px;
+    background: #fff;
+    color: #292936;
+    font: inherit;
+  }
+
+  .workout-details__plan-button { margin: 4px 0; text-align: center; text-decoration: none; }
+}
+
+.workout-details__plan-message { margin: 0; color: #397548; font-size: 14px; }

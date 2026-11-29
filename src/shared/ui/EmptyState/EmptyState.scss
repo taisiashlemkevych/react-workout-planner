@@ -1,0 +1,32 @@
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 16px;
+  text-align: center;
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #f3f3f3;
+    color: #555;
+  }
+
+  h2 {
+    margin: 12px 0 6px;
+    color: #292929;
+    font-size: 16px;
+  }
+
+  p {
+    max-width: 320px;
+    margin: 0 0 18px;
+    color: #888;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+}
