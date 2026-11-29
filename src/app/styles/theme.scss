@@ -304,3 +304,75 @@
 :root[data-theme='dark'] .workouts-page__results-info span {
   color: var(--color-text-muted);
 }
+
+:root[data-theme='dark'] .history__empty,
+:root[data-theme='dark'] .dashboard__plans,
+:root[data-theme='dark'] .my-plan__form {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .dashboard__plan-card {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .dashboard__plan-card strong {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .dashboard__plan-card span,
+:root[data-theme='dark'] .dashboard__plan-card small {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .my-plan__form-field label {
+  color: var(--color-text-secondary);
+}
+
+:root[data-theme='dark'] .my-plan__form-field input,
+:root[data-theme='dark'] .my-plan__form-field textarea,
+:root[data-theme='dark'] .my-plan__form-field select {
+  background: var(--color-input);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .my-plan__clear-button,
+:root[data-theme='dark'] .my-plan__edit-button,
+:root[data-theme='dark'] .my-plan__cancel-button,
+:root[data-theme='dark'] .my-plan__plan-tab {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .my-plan__plan-tab--active {
+  background: #777db5;
+  border-color: #777db5;
+  color: #fff;
+}
+
+:root[data-theme='dark'] .my-plan__clear-button:hover,
+:root[data-theme='dark'] .my-plan__edit-button:hover,
+:root[data-theme='dark'] .my-plan__cancel-button:hover,
+:root[data-theme='dark'] .my-plan__plan-tab:hover {
+  background: var(--color-hover);
+}
+
+:root[data-theme='dark'] .my-plan__delete-button {
+  background: var(--color-danger-background);
+  border-color: var(--color-danger-border);
+  color: #f0a0a0;
+}
+
+:root[data-theme='dark'] .history__empty h2,
+:root[data-theme='dark'] .history__empty p {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .history__empty-icon {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+}

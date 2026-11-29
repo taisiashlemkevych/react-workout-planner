@@ -55,4 +55,25 @@ a {
   p {
     color: #777;
   }
+    button {
+    margin-top: 20px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--color-primary, #64748b);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      background-color: var(--color-primary-hover, #475569);
+      transform: translateY(-2px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
 }

@@ -47,6 +47,7 @@ interface PlanState {
   clearPlan: (planId: string) => void;
   isWorkoutInPlan: (planId: string, workoutId: number) => boolean;
   recordWorkoutCompletion: (entry: WorkoutCompletionInput) => void;
+  removeHistoryEntry: (entryId: string) => void;
 }
 
 const createId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -159,6 +160,34 @@ export const usePlanStore = create<PlanState>()(
                     completedWorkoutIds: [...item.completedWorkoutIds, entry.workoutId],
                   }
                 : item,
+            ),
+          };
+        }),
+
+      removeHistoryEntry: (entryId) =>
+        set((state) => {
+          const removedEntry = state.history.find((entry) => entry.id === entryId);
+
+          if (!removedEntry) {
+            return state;
+          }
+
+          const history = state.history.filter((entry) => entry.id !== entryId);
+
+          return {
+            history,
+            plans: state.plans.map((plan) =>
+              plan.id !== removedEntry.planId
+                ? plan
+                : {
+                    ...plan,
+                    completedWorkoutIds: plan.completedWorkoutIds.filter((workoutId) =>
+                      history.some(
+                        (entry) =>
+                          entry.planId === plan.id && entry.workoutId === workoutId,
+                      ),
+                    ),
+                  },
             ),
           };
         }),
