@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import WorkoutCard from '../../../entities/workout/ui/WorkoutCard';
 import {
   useExercises,
@@ -13,13 +14,33 @@ const PAGE_SIZE = 12;
 type SortOption = 'name-asc' | 'name-desc';
 
 function WorkoutsPage() {
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('');
-  const [muscle, setMuscle] = useState('');
-  const [equipment, setEquipment] = useState('');
-  const [sort, setSort] = useState<SortOption>('name-asc');
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [page, setPage] = useState(1);
+  const search = searchParams.get('search') ?? '';
+  const category = searchParams.get('category') ?? '';
+  const muscle = searchParams.get('muscle') ?? '';
+  const equipment = searchParams.get('equipment') ?? '';
+  const sortParam = searchParams.get('sort');
+  const sort: SortOption =
+    sortParam === 'name-desc' ? 'name-desc' : 'name-asc';
+
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+
+  function updateParams(updates: Record<string, string>) {
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current);
+
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value) {
+          params.set(key, value);
+        } else {
+          params.delete(key);
+        }
+      });
+
+      return params;
+    });
+  }
 
   const queryParams = {
     limit: PAGE_SIZE,
@@ -60,17 +81,8 @@ function WorkoutsPage() {
     ? Math.ceil(data.count / PAGE_SIZE)
     : 0;
 
-  function resetPage() {
-    setPage(1);
-  }
-
   function clearFilters() {
-    setSearch('');
-    setCategory('');
-    setMuscle('');
-    setEquipment('');
-    setSort('name-asc');
-    setPage(1);
+    setSearchParams({});
   }
 
   return (
@@ -101,8 +113,7 @@ function WorkoutsPage() {
             placeholder="Search by exercise name..."
             value={search}
             onChange={(event) => {
-              setSearch(event.target.value);
-              resetPage();
+              updateParams({ search: event.target.value, page: '' });
             }}
           />
         </div>
@@ -113,8 +124,7 @@ function WorkoutsPage() {
             id="category-filter"
             value={category}
             onChange={(event) => {
-              setCategory(event.target.value);
-              resetPage();
+              updateParams({ category: event.target.value, page: '' });
             }}
           >
             <option value="">All categories</option>
@@ -132,8 +142,7 @@ function WorkoutsPage() {
             id="muscle-filter"
             value={muscle}
             onChange={(event) => {
-              setMuscle(event.target.value);
-              resetPage();
+              updateParams({ muscle: event.target.value, page: '' });
             }}
           >
             <option value="">All muscles</option>
@@ -151,8 +160,7 @@ function WorkoutsPage() {
             id="equipment-filter"
             value={equipment}
             onChange={(event) => {
-              setEquipment(event.target.value);
-              resetPage();
+              updateParams({ equipment: event.target.value, page: '' });
             }}
           >
             <option value="">All equipment</option>
@@ -169,7 +177,9 @@ function WorkoutsPage() {
           <select
             id="sort-filter"
             value={sort}
-            onChange={(event) => setSort(event.target.value as SortOption)}
+            onChange={(event) => {
+              updateParams({ sort: event.target.value });
+            }}
           >
             <option value="name-asc">Name: A–Z</option>
             <option value="name-desc">Name: Z–A</option>
@@ -243,7 +253,7 @@ function WorkoutsPage() {
             <button
               type="button"
               disabled={page === 1}
-              onClick={() => setPage((current) => current - 1)}
+              onClick={() => updateParams({ page: String(page - 1) })}
             >
               Previous
             </button>
@@ -255,7 +265,7 @@ function WorkoutsPage() {
             <button
               type="button"
               disabled={page >= totalPages}
-              onClick={() => setPage((current) => current + 1)}
+              onClick={() => updateParams({ page: String(page + 1) })}
             >
               Next
             </button>

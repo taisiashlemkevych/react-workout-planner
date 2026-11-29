@@ -1,6 +1,8 @@
-import type { Exercise, ExerciseTranslation } from '../model/types';
-import './WorkoutCard.scss';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import type { Exercise, ExerciseTranslation } from '../model/types';
+import { workoutRepository } from '../api/workoutRepository';
+import './WorkoutCard.scss';
 
 const FALLBACK_WORKOUT_IMAGE =
   'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80';
@@ -34,6 +36,7 @@ interface WorkoutCardProps {
 }
 
 function WorkoutCard({ exercise }: WorkoutCardProps) {
+  const queryClient = useQueryClient();
   const translation = getExerciseTranslation(exercise);
 
   const image =
@@ -44,10 +47,19 @@ function WorkoutCard({ exercise }: WorkoutCardProps) {
   const name = getExerciseName(exercise);
   const description = cleanDescription(translation?.description);
 
+  const prefetchWorkout = () => {
+    queryClient.prefetchQuery({
+      queryKey: ['workout', exercise.id],
+      queryFn: () => workoutRepository.getExerciseById(exercise.id),
+    });
+  };
+
   return (
     <Link
       to={`/workouts/${exercise.id}`}
       className="workout-card__link"
+      onMouseEnter={prefetchWorkout}
+      onFocus={prefetchWorkout}
     >
       <article className="workout-card">
         <div className="workout-card__image-wrapper">
