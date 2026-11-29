@@ -1,19 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Dumbbell } from 'lucide-react';
 import { usePlanStore } from '../../../entities/plan/model/planStore';
+import StatCard from '../../../shared/ui/StatCard/StatCard';
+import EmptyState from '../../../shared/ui/EmptyState/EmptyState';
+import { formatCompletionDate } from '../../../shared/lib/formatCompletionDate';
 import './HistoryPage.scss';
-
-function formatCompletionDate(date: string): string {
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return 'Unknown date';
-  }
-
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(parsedDate);
-}
 
 function HistoryPage() {
   const history = usePlanStore((state) => state.history);
@@ -46,22 +36,16 @@ function HistoryPage() {
           </p>
         </div>
 
-        <div className="history__empty">
-          <div className="history__empty-icon" aria-hidden="true">
-            ↗
-          </div>
-
-          <h2>No completed workouts yet</h2>
-
-          <p>
-            Your completed workouts will appear here. Start training
-            and record your first workout!
-          </p>
-
-          <Link to="/workouts" className="history__browse-button">
-            Explore workouts
-          </Link>
-        </div>
+        <EmptyState
+          icon={<Dumbbell size={23} strokeWidth={1.8} />}
+          title="No completed workouts yet"
+          description="Your completed workouts will appear here. Start training and record your first workout!"
+          actionLabel="Explore workouts"
+          actionTo="/workouts"
+          className="history__empty"
+          iconClassName="history__empty-icon"
+          actionClassName="history__browse-button"
+        />
       </section>
     );
   }
@@ -78,27 +62,34 @@ function HistoryPage() {
       </div>
 
       <div className="history__stats">
-        <article className="history__stat-card">
-          <span className="history__stat-label">Completed workouts</span>
-          <strong className="history__stat-value">
-            {totalWorkouts}
-          </strong>
-        </article>
+        <StatCard
+          label="Completed workouts"
+          value={totalWorkouts}
+          className="history__stat-card"
+          labelClassName="history__stat-label"
+          valueClassName="history__stat-value"
+        />
 
-        <article className="history__stat-card">
-          <span className="history__stat-label">Total training time</span>
-          <strong className="history__stat-value">
-            {totalDuration}
-            <span> min</span>
-          </strong>
-        </article>
+        <StatCard
+          label="Total training time"
+          value={
+            <>
+              {totalDuration}
+              <span> min</span>
+            </>
+          }
+          className="history__stat-card"
+          labelClassName="history__stat-label"
+          valueClassName="history__stat-value"
+        />
 
-        <article className="history__stat-card">
-          <span className="history__stat-label">Total sets</span>
-          <strong className="history__stat-value">
-            {totalSets}
-          </strong>
-        </article>
+        <StatCard
+          label="Total sets"
+          value={totalSets}
+          className="history__stat-card"
+          labelClassName="history__stat-label"
+          valueClassName="history__stat-value"
+        />
       </div>
 
       <div className="history__list-header">
@@ -133,9 +124,7 @@ function HistoryPage() {
             <div className="history__details">
               <div className="history__detail">
                 <span className="history__detail-label">Duration</span>
-                <strong>
-                  {workout.durationMinutes} min
-                </strong>
+                <strong>{workout.durationMinutes} min</strong>
               </div>
 
               <div className="history__detail">

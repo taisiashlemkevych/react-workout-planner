@@ -10,20 +10,11 @@ import {
 } from 'lucide-react';
 
 import { usePlanStore } from '../../../entities/plan/model/planStore';
+import StatCard from '../../../shared/ui/StatCard/StatCard';
+import EmptyState from '../../../shared/ui/EmptyState/EmptyState';
+import { formatCompletionDate } from '../../../shared/lib/formatCompletionDate';
+
 import './DashboardPage.scss';
-
-function formatCompletionDate(date: string): string {
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return 'Unknown date';
-  }
-
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(parsedDate);
-}
 
 function DashboardPage() {
   const workouts = usePlanStore((state) => state.workouts);
@@ -64,60 +55,46 @@ function DashboardPage() {
       </header>
 
       <div className="dashboard__stats">
-        <article className="dashboard__stat-card">
-          <span className="dashboard__stat-icon" aria-hidden="true">
-            <Dumbbell size={21} strokeWidth={1.8} />
-          </span>
+        <StatCard
+          icon={<Dumbbell size={21} strokeWidth={1.8} />}
+          label="Workouts in plan"
+          value={workouts.length}
+          description="Exercises added to your plan"
+          className="dashboard__stat-card"
+          iconClassName="dashboard__stat-icon"
+          labelClassName="dashboard__stat-label"
+          valueClassName="dashboard__stat-value"
+          descriptionClassName="dashboard__stat-description"
+        />
 
-          <span className="dashboard__stat-label">
-            Workouts in plan
-          </span>
+        <StatCard
+          icon={<CheckCircle2 size={21} strokeWidth={1.8} />}
+          label="Completed workouts"
+          value={completedWorkoutIds.length}
+          description="Exercises marked as completed"
+          className="dashboard__stat-card"
+          iconClassName="dashboard__stat-icon"
+          labelClassName="dashboard__stat-label"
+          valueClassName="dashboard__stat-value"
+          descriptionClassName="dashboard__stat-description"
+        />
 
-          <strong className="dashboard__stat-value">
-            {workouts.length}
-          </strong>
-
-          <span className="dashboard__stat-description">
-            Exercises added to your plan
-          </span>
-        </article>
-
-        <article className="dashboard__stat-card">
-          <span className="dashboard__stat-icon" aria-hidden="true">
-            <CheckCircle2 size={21} strokeWidth={1.8} />
-          </span>
-
-          <span className="dashboard__stat-label">
-            Completed workouts
-          </span>
-
-          <strong className="dashboard__stat-value">
-            {completedWorkoutIds.length}
-          </strong>
-
-          <span className="dashboard__stat-description">
-            Exercises marked as completed
-          </span>
-        </article>
-
-        <article className="dashboard__stat-card">
-          <span className="dashboard__stat-icon" aria-hidden="true">
-            <Clock3 size={21} strokeWidth={1.8} />
-          </span>
-
-          <span className="dashboard__stat-label">
-            Training time
-          </span>
-
-          <strong className="dashboard__stat-value">
-            {totalDuration}
-            <span className="dashboard__stat-unit"> min</span>
-          </strong>
-
-          <span className="dashboard__stat-description">
-            Total time spent training
-          </span>
-        </article>
+        <StatCard
+          icon={<Clock3 size={21} strokeWidth={1.8} />}
+          label="Training time"
+          value={
+            <>
+              {totalDuration}
+              <span className="dashboard__stat-unit"> min</span>
+            </>
+          }
+          description="Total time spent training"
+          className="dashboard__stat-card"
+          iconClassName="dashboard__stat-icon"
+          labelClassName="dashboard__stat-label"
+          valueClassName="dashboard__stat-value"
+          descriptionClassName="dashboard__stat-description"
+        />
       </div>
 
       <div className="dashboard__content">
@@ -139,21 +116,16 @@ function DashboardPage() {
           </div>
 
           {recentWorkouts.length === 0 ? (
-            <div className="dashboard__empty">
-              <span className="dashboard__empty-icon" aria-hidden="true">
-                <Dumbbell size={23} strokeWidth={1.8} />
-              </span>
-
-              <h3>No activity yet</h3>
-
-              <p>
-                Complete your first workout to see your progress here.
-              </p>
-
-              <Link to="/workouts" className="dashboard__button">
-                Explore workouts
-              </Link>
-            </div>
+            <EmptyState
+              icon={<Dumbbell size={23} strokeWidth={1.8} />}
+              title="No activity yet"
+              description="Complete your first workout to see your progress here."
+              actionLabel="Explore workouts"
+              actionTo="/workouts"
+              className="dashboard__empty"
+              iconClassName="dashboard__empty-icon"
+              actionClassName="dashboard__button"
+            />
           ) : (
             <div className="dashboard__activity-list">
               {recentWorkouts.map((workout) => (
