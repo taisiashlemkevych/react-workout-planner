@@ -127,7 +127,7 @@ The structure follows the feature-first approach and separates application setup
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/taisiashlemkevych/react-workout-planner
 ```
 
 Navigate to the project directory:
@@ -181,7 +181,7 @@ Personal workout plans and completion records are stored locally using Zustand p
 
 ## Deployment
 
-**Live Demo:** https://github.com/taisiashlemkevych/react-workout-planner
+**Live Demo:** https://react-workout-planner-eta.vercel.app
 
 ## Additional Implementations
 
