@@ -39,8 +39,8 @@ function MyPlanPage() {
     (state) => state.completedWorkoutIds,
   );
 
-  const completeWorkout = usePlanStore(
-    (state) => state.completeWorkout,
+  const recordWorkoutCompletion = usePlanStore(
+    (state) => state.recordWorkoutCompletion,
   );
 
   const [activeWorkoutId, setActiveWorkoutId] = useState<number | null>(null);
@@ -137,13 +137,22 @@ function MyPlanPage() {
 
   const handleWorkoutComplete = (
     workoutId: number,
+    workoutName: string,
     data: CompletionFormValues,
   ) => {
-    completeWorkout(workoutId);
+    recordWorkoutCompletion({
+      workoutId,
+      workoutName,
+      durationMinutes: data.durationMinutes,
+      sets: data.sets,
+      reps: data.reps,
+      notes: data.notes.trim(),
+    });
+
     setActiveWorkoutId(null);
 
     setToastMessage(
-      `Workout completed! Recorded ${data.durationMinutes} minutes, ${data.sets} sets and ${data.reps} repetitions.`,
+      'Workout completed! Your results have been saved to workout history.',
     );
   };
 
@@ -388,6 +397,9 @@ function MyPlanPage() {
                 workout.images[0]?.image ||
                 FALLBACK_WORKOUT_IMAGE;
 
+              const workoutName =
+                translation?.name || `Exercise #${workout.id}`;
+
               const isCompleted = completedWorkoutIds.includes(workout.id);
 
               return (
@@ -399,14 +411,12 @@ function MyPlanPage() {
                     <img
                       className="my-plan__image"
                       src={image}
-                      alt={translation?.name || 'Workout'}
+                      alt={workoutName}
                       loading="lazy"
                     />
 
                     <div className="my-plan__item-info">
-                      <h2>
-                        {translation?.name || `Exercise #${workout.id}`}
-                      </h2>
+                      <h2>{workoutName}</h2>
                       <p>
                         {workout.muscles.length > 0
                           ? workout.muscles
@@ -426,9 +436,13 @@ function MyPlanPage() {
                       <button
                         className="my-plan__complete-button"
                         type="button"
-                        onClick={() => setActiveWorkoutId(
-                          activeWorkoutId === workout.id ? null : workout.id,
-                        )}
+                        onClick={() =>
+                          setActiveWorkoutId(
+                            activeWorkoutId === workout.id
+                              ? null
+                              : workout.id,
+                          )
+                        }
                       >
                         Complete workout
                       </button>
@@ -441,11 +455,10 @@ function MyPlanPage() {
                         setConfirmation({
                           type: 'workout',
                           workoutId: workout.id,
-                          workoutName:
-                            translation?.name || `Exercise #${workout.id}`,
+                          workoutName,
                         })
                       }
-                      aria-label={`Remove ${translation?.name || 'exercise'} from plan`}
+                      aria-label={`Remove ${workoutName} from plan`}
                     >
                       Remove
                     </button>
@@ -455,7 +468,11 @@ function MyPlanPage() {
                     <div className="my-plan__completion-form">
                       <WorkoutCompletionForm
                         onComplete={(data) =>
-                          handleWorkoutComplete(workout.id, data)
+                          handleWorkoutComplete(
+                            workout.id,
+                            workoutName,
+                            data,
+                          )
                         }
                         onCancel={() => setActiveWorkoutId(null)}
                       />

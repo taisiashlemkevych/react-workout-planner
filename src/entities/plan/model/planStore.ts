@@ -8,10 +8,31 @@ export interface WorkoutPlan {
   daysPerWeek: number;
 }
 
+export interface WorkoutHistoryEntry {
+  id: string;
+  workoutId: number;
+  workoutName: string;
+  completedAt: string;
+  durationMinutes: number;
+  sets: number;
+  reps: number;
+  notes: string;
+}
+
+export interface WorkoutCompletionInput {
+  workoutId: number;
+  workoutName: string;
+  durationMinutes: number;
+  sets: number;
+  reps: number;
+  notes: string;
+}
+
 interface PlanState {
   workouts: Exercise[];
   planDetails: WorkoutPlan | null;
   completedWorkoutIds: number[];
+  history: WorkoutHistoryEntry[];
 
   addWorkout: (workout: Exercise) => void;
   removeWorkout: (workoutId: number) => void;
@@ -20,6 +41,7 @@ interface PlanState {
   savePlan: (plan: WorkoutPlan) => void;
   deletePlan: () => void;
   completeWorkout: (workoutId: number) => void;
+  recordWorkoutCompletion: (entry: WorkoutCompletionInput) => void;
 }
 
 export const usePlanStore = create<PlanState>()(
@@ -28,6 +50,7 @@ export const usePlanStore = create<PlanState>()(
       workouts: [],
       planDetails: null,
       completedWorkoutIds: [],
+      history: [],
 
       addWorkout: (workout) =>
         set((state) => {
@@ -80,6 +103,25 @@ export const usePlanStore = create<PlanState>()(
           completedWorkoutIds: state.completedWorkoutIds.includes(workoutId)
             ? state.completedWorkoutIds
             : [...state.completedWorkoutIds, workoutId],
+        })),
+
+      recordWorkoutCompletion: (entry) =>
+        set((state) => ({
+          history: [
+            {
+              ...entry,
+              id: `${entry.workoutId}-${Date.now()}-${Math.random()
+                .toString(36)
+                .slice(2, 8)}`,
+              completedAt: new Date().toISOString(),
+            },
+            ...state.history,
+          ],
+          completedWorkoutIds: state.completedWorkoutIds.includes(
+            entry.workoutId,
+          )
+            ? state.completedWorkoutIds
+            : [...state.completedWorkoutIds, entry.workoutId],
         })),
     }),
     {
